@@ -1,0 +1,29 @@
+# Домашня лабораторія, етап 1: цілі для вебатак (AppSec, Burp Suite).
+# Усе — НАВМИСНО вразливе. Порти лише на 127.0.0.1: інакше ці застосунки бачить уся домашня мережа.
+#
+#   docker compose up -d      # запустити
+#   docker compose stop       # зупинити (дані лишаються)
+#   docker compose down       # прибрати контейнери (прогрес у застосунках скинеться)
+#
+# 8080 зайнятий проксі Burp Suite, тому WebGoat — на 8082.
+name: homelab
+
+services:
+  juice-shop:            # OWASP Juice Shop — сучасний SPA-магазин, OWASP Top 10, табло задач
+    image: bkimminich/juice-shop
+    ports: ["127.0.0.1:3000:3000"]
+    restart: "no"
+
+  dvwa:                  # Damn Vulnerable Web App — класика PHP: SQLi, XSS, перебір паролів, рівні складності
+    image: vulnerables/web-dvwa
+    ports: ["127.0.0.1:8081:80"]
+    restart: "no"
+
+  webgoat:               # OWASP WebGoat — уроки з поясненнями (Java), + WebWolf (поштова скринька «атакувальника»)
+    image: webgoat/webgoat
+    environment:
+      - TZ=Europe/Kyiv
+    ports:
+      - "127.0.0.1:8082:8080"   # WebGoat  → http://127.0.0.1:8082/WebGoat
+      - "127.0.0.1:9090:9090"   # WebWolf  → http://127.0.0.1:9090/WebWolf
+    restart: "no"
